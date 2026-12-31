@@ -29,10 +29,28 @@
 #scene1 .stage{height:208px;margin:6px auto 18px}
 @media(max-width:500px){.memory-line{gap:9px;margin:0 auto 4px;padding-top:21px;min-height:110px}.memory{padding:4px 4px 10px}.memory::before{height:18px;top:-17px}.memory::after{height:13px;width:7px;left:calc(50% - 3.5px);top:-5px}.memory img{aspect-ratio:.77}#scene1 .stage{height:190px;margin:7px auto 15px}#scene1 .cake{transform:scale(.88);margin-top:3px}#scene1 .sub{margin-bottom:15px}}
 @media(prefers-reduced-motion:reduce){.memory{animation:none!important}.memory-line.flying .memory{opacity:0}}
+
+/* Each balloon reveals a unique animated gift. */
+.magic-effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:9}
+.magic-particle{position:absolute;left:var(--x);top:var(--y);font-size:var(--size);line-height:1;display:block;opacity:0;will-change:transform,opacity;text-shadow:0 0 15px var(--glow,#f8ceb3);animation-delay:var(--delay);animation-duration:var(--duration);animation-timing-function:cubic-bezier(.16,.68,.38,1);animation-fill-mode:both}
+.magic-heart{color:var(--color);animation-name:heart-float}
+.magic-star{color:var(--color);animation-name:star-shoot}
+.magic-butterfly{animation-name:butterfly-fly}
+.magic-blossom{animation-name:blossom-fall}
+@keyframes heart-float{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}14%{opacity:1;transform:translate(calc(-50% + var(--dx) * .13),-18px) scale(1.15)}75%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-72vh) rotate(var(--rot)) scale(.6)}}
+@keyframes star-shoot{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}12%{opacity:1}52%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(1.15);opacity:1}100%{transform:translate(calc(var(--dx) * 1.18),calc(var(--dy) * .72 + 45px)) rotate(var(--rot)) scale(.15);opacity:0}}
+@keyframes butterfly-fly{0%{transform:translate(-50%,-50%) scale(.3);opacity:0}15%{opacity:1}40%{transform:translate(calc(var(--dx) * .32),-18vh) rotate(18deg) scale(1.15)}63%{transform:translate(calc(var(--dx) * .65),-34vh) rotate(-18deg) scale(.85);opacity:1}100%{transform:translate(var(--dx),-68vh) rotate(8deg) scale(.45);opacity:0}}
+@keyframes blossom-fall{0%{transform:translate(-50%,-50%) scale(.15);opacity:0}20%{transform:translate(calc(var(--dx) * .4),-20vh) rotate(-28deg) scale(1.1);opacity:1}60%{opacity:1}100%{transform:translate(var(--dx),52vh) rotate(var(--rot)) scale(.65);opacity:0}}
+.balloon.popped{opacity:1;transform:none;animation:token-in .55s .12s backwards;pointer-events:none;background:transparent;box-shadow:none;font-size:clamp(31px,7vw,49px);filter:drop-shadow(0 0 12px var(--token-glow,#f7c4cb));color:#fff1cd}
+.balloon.popped::before,.balloon.popped::after{display:none}
+@keyframes token-in{from{opacity:0;transform:scale(.15) rotate(-20deg)}70%{transform:scale(1.2) rotate(5deg)}to{opacity:1;transform:none}}
+.wish.revealed{animation:wish-reveal .6s cubic-bezier(.2,.7,.2,1);min-height:43px;display:flex;align-items:center;justify-content:center}
+@keyframes wish-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.magic-particle{display:none}.balloon.popped{animation:none}.wish.revealed{animation:none}}
 </style>
 </head>
 <body>
-<div class="stars" aria-hidden="true"></div><div class="confetti" aria-hidden="true"></div>
+<div class="stars" aria-hidden="true"></div><div class="confetti" aria-hidden="true"></div><div class="magic-effects" aria-hidden="true"></div>
 <header><span class="brand">✦ &nbsp; A little birthday magic</span><button class="edit" id="customize">Personalize</button></header>
 <main>
 <section class="scene" id="scene0" tabindex="-1">
@@ -49,7 +67,7 @@
 <div class="stage"><div class="cake" id="cake" aria-hidden="true"><div class="plate"></div><div class="tier"></div><div class="pearls"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="tier small"></div><div class="candles"><div class="candle"><div class="flame"></div></div><div class="candle"><div class="flame"></div></div><div class="candle"><div class="flame"></div></div></div></div></div>
 <button class="primary" id="blow">Blow out the candles</button><p class="sub" id="cake-message" aria-live="polite" style="margin:15px auto 0;min-height:25px"></p>
 </section>
-<section class="scene" id="scene2" tabindex="-1" hidden><p class="eyebrow">A handful of happiness</p><h2>Pop a little <em>joy.</em></h2><p class="sub">Each balloon has a wish for the year ahead.</p>
+<section class="scene" id="scene2" tabindex="-1" hidden><p class="eyebrow">A handful of happiness</p><h2>Pop a little <em>joy.</em></h2><p class="sub">Each balloon is hiding a different little surprise. Pop them all!</p>
 <div class="balloon-area"><button class="balloon" style="--b:#db7595" aria-label="Pop pink balloon">✧</button><button class="balloon" style="--b:#d6a268" aria-label="Pop gold balloon">♡</button><button class="balloon" style="--b:#bd9bcf" aria-label="Pop lavender balloon">✦</button><button class="balloon" style="--b:#d98c82" aria-label="Pop peach balloon">✿</button></div><p class="wish" aria-live="polite" id="wish">Tap a balloon!</p><button class="primary" id="letter-btn" hidden>One last surprise 💌</button></section>
 <section class="scene" id="scene3" tabindex="-1" hidden><p class="eyebrow">Just for you</p><h2>Here's to <em class="name" id="final-name">you.</em></h2><div class="letter"><p id="letter-text"></p><p class="signature" id="signature">With warm wishes, Kaustav</p></div><button class="primary" id="celebrate">More confetti! ✨</button><div><button class="secondary" id="replay">Relive the surprise</button></div></section>
 </main>
@@ -68,9 +86,41 @@ function confetti(x=innerWidth/2,y=innerHeight*.36,n=95){if(matchMedia('(prefers
 function go(i){step=i;$$('.scene').forEach((s,j)=>s.hidden=i!==j);$$('.dot').forEach((d,j)=>d.classList.toggle('active',j===i));$('#scene'+i).focus({preventScroll:true});window.scrollTo({top:0,behavior:'smooth'});}
 function open(){confetti();go(1)}$('#gift').onclick=open;$('#open').onclick=open;
 $('#blow').onclick=()=>{if(!blown){blown=true;$('#cake').classList.add('out');$('#memories').classList.add('flying');setTimeout(()=>{if(blown)$('#memories').hidden=true},1200);$('#cake-message').textContent='May that wish come true!';$('#blow').textContent='Continue the surprise';confetti();}else go(2)};
-const wishes=['A year full of laughter!','A world of new adventures!','Peace, love and little joys!','Dreams that finally come true!'];
-$$('.balloon').forEach((b,i)=>b.onclick=()=>{if(b.classList.contains('popped'))return;let r=b.getBoundingClientRect();confetti(r.x+r.width/2,r.y+r.height/2,35);b.classList.add('popped');b.disabled=true;popped++;$('#wish').textContent=wishes[i];if(popped===4)$('#letter-btn').hidden=false;});
-$('#letter-btn').onclick=()=>{go(3);confetti()};$('#celebrate').onclick=()=>confetti();$('#replay').onclick=()=>{popped=0;blown=false;$('#cake').classList.remove('out');$('#memories').classList.remove('flying');$('#memories').hidden=false;$('#cake-message').textContent='';$('#blow').textContent='Blow out the candles';$$('.balloon').forEach(b=>{b.classList.remove('popped');b.disabled=false});$('#wish').textContent='Tap a balloon!';$('#letter-btn').hidden=true;go(0)};
+const surprises=[
+ {type:'heart', token:'💗', symbols:['♥','♡','♥','💕'], colors:['#ff9bbb','#fdd1d9','#f471a2'], glow:'#ff99bb', wish:'May your days be filled with love and laughter.'},
+ {type:'star', token:'🌟', symbols:['✦','✧','★','·'], colors:['#fff3b5','#ffd481','#ffb95d','#fff9de'], glow:'#ffd77b', wish:'May every dream you chase shine a little brighter.'},
+ {type:'butterfly', token:'🦋', symbols:['🦋','🦋','✧'], colors:['#e0c2ff','#f4c7ff'], glow:'#c7a0f6', wish:'May this year bring you beautiful new adventures.'},
+ {type:'blossom', token:'🌸', symbols:['🌸','🌷','❀','✿'], colors:['#ffc2d0','#f895ad','#ffe3ba'], glow:'#ffbcac', wish:'May happiness bloom wherever life takes you.'}
+];
+function magicBurst(x,y,surprise){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=$('.magic-effects');const count={heart:24,star:52,butterfly:18,blossom:27}[surprise.type];
+ const limit=Math.min(innerWidth*.55,330);
+ for(let n=0;n<count;n++){
+  const p=document.createElement('span');p.className='magic-particle magic-'+surprise.type;
+  p.textContent=surprise.symbols[n%surprise.symbols.length];
+  const angle=n/count*Math.PI*2+(Math.random()-.5)*.35;
+  const distance=(Math.min(innerWidth,innerHeight)*(.24+Math.random()*.3));
+  const star=surprise.type==='star', dx=star?Math.cos(angle)*distance:(Math.random()-.5)*2*limit,dy=star?Math.sin(angle)*distance:0;
+  const duration=star?1.05+Math.random()*.65:2.1+Math.random()*1.25,delay=Math.random()*(star?.15:.55);
+  const size=star?9+Math.random()*19:19+Math.random()*18, color=surprise.colors[n%surprise.colors.length];
+  p.style.cssText='--x:'+x+'px;--y:'+y+'px;--dx:'+dx+'px;--dy:'+dy+'px;--size:'+size+'px;--color:'+color+';--glow:'+surprise.glow+';--delay:'+delay+'s;--duration:'+duration+'s;--rot:'+((Math.random()-.5)*420)+'deg';
+  layer.appendChild(p);setTimeout(()=>p.remove(),(duration+delay)*1000+80);
+ }
+}
+$$('.balloon').forEach((b,i)=>{
+ b.dataset.original=b.textContent;
+ b.onclick=()=>{
+  if(b.classList.contains('popped'))return;
+  const r=b.getBoundingClientRect(), surprise=surprises[i];
+  magicBurst(r.x+r.width/2,r.y+r.height/2,surprise);
+  b.classList.add('popped');b.disabled=true;b.textContent=surprise.token;b.style.setProperty('--token-glow',surprise.glow);b.setAttribute('aria-label',surprise.wish);
+  popped++;
+  const wish=$('#wish');wish.classList.remove('revealed');void wish.offsetWidth;wish.textContent=surprise.wish;wish.classList.add('revealed');
+  if(popped===4)$('#letter-btn').hidden=false;
+ };
+});
+$('#letter-btn').onclick=()=>{go(3);confetti()};$('#celebrate').onclick=()=>confetti();$('#replay').onclick=()=>{popped=0;blown=false;$('#cake').classList.remove('out');$('#memories').classList.remove('flying');$('#memories').hidden=false;$('#cake-message').textContent='';$('#blow').textContent='Blow out the candles';$$('.balloon').forEach((b,i)=>{b.classList.remove('popped');b.disabled=false;b.textContent=b.dataset.original;b.setAttribute('aria-label','Pop '+['pink','gold','lavender','peach'][i]+' balloon')});$('.magic-effects').replaceChildren();$('#wish').classList.remove('revealed');$('#wish').textContent='Tap a balloon!';$('#letter-btn').hidden=true;go(0)};
 $('#customize').onclick=()=>{$('#recipient').value=name;$('#note').value=note;$('#sender').value=sender;$('#toast').textContent='';$('#dialog').showModal()};$('#close').onclick=()=>$('#dialog').close();$('#apply').onclick=async()=>{name=$('#recipient').value.trim();note=$('#note').value.trim()||defaultNote;sender=$('#sender').value.trim()||'Kaustav';personalize();const u=new URL(location.href);u.search='';if(name)u.searchParams.set('name',name);if(note!==defaultNote)u.searchParams.set('note',note);if(sender!=='Kaustav')u.searchParams.set('from',sender);history.replaceState(null,'',u);try{await navigator.clipboard.writeText(u.href);$('#toast').textContent='Personalized link copied!';}catch(e){$('#toast').textContent='Saved! Copy the link from your address bar.'}};
 </script>
 </body></html>
